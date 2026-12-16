@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Protonic thin films | ESPLab, Vincenzo Esposito, DTU Energy</title>
+<meta name="description" content="In situ impedance during pulsed laser deposition reveals a transient high-conductivity regime in the first nanometres of strained BaZr0.4Ce0.4Y0.1Gd0.1O3 films. Neves et al., Small 2026.">
+<link rel="canonical" href="https://esplab-droid.github.io/protonic-films/">
+<meta property="og:site_name" content="ESPLab, Vincenzo Esposito, DTU Energy">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Protonic thin films | Vincenzo Esposito, DTU Energy">
+<meta property="og:description" content="In situ impedance during pulsed laser deposition reveals a transient high-conductivity regime in the first nanometres of strained BaZr0.4Ce0.4Y0.1Gd0.1O3 films. Neves et al., Small 2026.">
+<meta property="og:url" content="https://esplab-droid.github.io/protonic-films/">
+<meta property="og:image" content="https://esplab-droid.github.io/protonic-films/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://esplab-droid.github.io/protonic-films/",
+   "url": "https://esplab-droid.github.io/protonic-films/",
+   "name": "Protonic thin films",
+   "description": "In situ impedance during pulsed laser deposition reveals a transient high-conductivity regime in the first nanometres of strained BaZr0.4Ce0.4Y0.1Gd0.1O3 films. Neves et al., Small 2026.",
+   "isPartOf": {
+    "@id": "https://esplab-droid.github.io/#website"
+   },
+   "author": {
+    "@id": "https://esplab-droid.github.io/#person"
+   },
+   "mainEntity": {
+    "@type": "ScholarlyArticle",
+    "headline": "Lattice Distortion and Transient Enhancement of Ionic Conductivity in Protonic Ceramic Thin Films",
+    "sameAs": "https://doi.org/10.1002/smll.77152",
+    "identifier": {
+     "@type": "PropertyValue",
+     "propertyID": "DOI",
+     "value": "10.1002/smll.77152"
+    },
+    "isPartOf": {
+     "@type": "Periodical",
+     "name": "Small"
+    },
+    "datePublished": "2026",
+    "author": [
+     {
+      "@type": "Person",
+      "name": "D. C. O. S. Neves"
+     },
+     {
+      "@type": "Person",
+      "name": "A. S. Ferlauto"
+     },
+     {
+      "@type": "Person",
+      "name": "M. Vasiljevic"
+     },
+     {
+      "@type": "Person",
+      "name": "M. R. Felez"
+     },
+     {
+      "@type": "Person",
+      "name": "F. C. Fonseca"
+     },
+     {
+      "@type": "Person",
+      "name": "V. B. Tinti"
+     },
+     {
+      "@type": "Person",
+      "name": "S. Huang"
+     },
+     {
+      "@type": "Person",
+      "name": "J. Zamudio-Garcia"
+     },
+     {
+      "@type": "Person",
+      "name": "D. Marrero-López"
+     },
+     {
+      "@type": "Person",
+      "name": "D. Tisi"
+     },
+     {
+      "@type": "Person",
+      "name": "I. E. Castelli"
+     },
+     {
+      "@type": "Person",
+      "name": "D. Z. de Florio"
+     },
+     {
+      "@type": "Person",
+      "@id": "https://esplab-droid.github.io/#person",
+      "name": "Vincenzo Esposito",
+      "affiliation": {
+       "@type": "Organization",
+       "name": "DTU Energy, Technical University of Denmark"
+      },
+      "sameAs": "https://orcid.org/0000-0002-9817-7810"
+     }
+    ]
+   },
+   "primaryImageOfPage": "https://esplab-droid.github.io/protonic-films/poster.jpg"
+  }
+ ]
+}</script>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+body{margin:0}img,video{max-width:100%}
+/* Layout: same technical-report system as the homepage and GYROX page. Film band, findings ledger, people with the first author featured. Polaronic ceria page. */
+:root{
+  --paper:#f5f6f7;
+  --ink:#16191d;
+  --muted:#5b636e;
+  --rule:#d3d8de;
+  --accent:#1f4f8f;
+  --plot:#e9ecef;
+  --night:#07090d;       /* film band, same in both themes */
+  --night-ink:#dfe5ee;
+  --night-muted:#8b95a3;
+  --display:"IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --body:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#121417;--ink:#e3e6ea;--muted:#9aa3ae;--rule:#2a2f36;--accent:#86aee6;--plot:#1a1e23;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#121417;--ink:#e3e6ea;--muted:#9aa3ae;--rule:#2a2f36;--accent:#86aee6;--plot:#1a1e23;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1.06rem;line-height:1.6}
+.pad{padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.wrap{max-width:1000px;margin:0 auto}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0;font-weight:600}
+.label{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+header.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding-block:20px;border-bottom:1px solid var(--ink)}
+.crumb{font-family:var(--display);font-size:1rem}
+.crumb a{color:var(--ink);text-decoration:none;font-weight:600}
+.crumb a:hover{color:var(--accent)}
+.crumb span{color:var(--muted);margin:0 8px}
+nav{display:flex;gap:22px;flex-wrap:wrap}
+nav a{font-family:var(--display);font-size:.88rem;color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--ink)}
+
+.intro{padding-block:44px 36px;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:48px;align-items:end}
+.intro h1{font-size:clamp(2.6rem,7vw,4.2rem);letter-spacing:.12em}
+.intro .sub{font-family:var(--display);font-size:1.15rem;margin:8px 0 0;color:var(--muted)}
+.intro p.body{max-width:36em;margin:18px 0 0}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-family:var(--display);font-size:.88rem}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0}
+
+.film{background:var(--night);color:var(--night-ink)}
+.film .wrap{padding-block:28px 22px}
+.film video{display:block;width:100%;aspect-ratio:16/9;background:var(--night);border:1px solid #1d232c}
+.film figcaption{margin-top:10px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:.72rem;color:var(--night-muted)}
+.film button{font-family:var(--mono);font-size:.72rem;background:transparent;color:var(--night-ink);border:1px solid #39424f;padding:3px 10px;cursor:pointer}
+.film button:hover{border-color:var(--night-ink)}
+.film button:focus-visible{outline:2px solid var(--night-ink);outline-offset:2px}
+
+section{padding-block:40px;border-top:1px solid var(--rule)}
+section:first-of-type{border-top:0}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.sechead h2{font-size:1.35rem}
+.sechead p{margin:0;color:var(--muted);font-size:.95rem}
+.lede{max-width:44em;margin:0 0 20px}
+
+.tablewrap{overflow-x:auto}
+table.cmp{width:100%;border-collapse:collapse;font-size:.97rem;min-width:520px}
+table.cmp th,table.cmp td{text-align:left;vertical-align:top;padding:10px 16px 10px 0;border-bottom:1px solid var(--rule)}
+table.cmp thead th{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--ink)}
+table.cmp tbody th{font-family:var(--display);font-weight:600;font-size:.92rem;white-space:nowrap}
+table.cmp td.new{color:var(--ink)}
+table.cmp td.old{color:var(--muted)}
+.mono{font-family:var(--mono);font-size:.88rem;font-variant-numeric:tabular-nums}
+
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;counter-reset:s}
+ol.steps li{counter-increment:s;border-top:2px solid var(--accent);padding-top:12px}
+ol.steps li::before{content:counter(s);font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+ol.steps h3{font-size:1rem;margin:4px 0 6px}
+ol.steps p{margin:0;font-size:.95rem;color:var(--muted)}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.two h3{font-size:1.02rem;margin:6px 0 6px}
+.two p{margin:0}
+
+.entry{display:grid;grid-template-columns:190px minmax(0,1fr);gap:32px;padding-block:6px}
+.num{font-family:var(--mono);font-size:1.15rem;font-weight:500;line-height:1.3}
+.num small{display:block;margin-top:6px;font-weight:400;font-size:.72rem;color:var(--muted);line-height:1.45}
+.entry h3{font-size:1.08rem}
+.entry .meta{margin:4px 0 8px;font-family:var(--display);font-size:.84rem;color:var(--muted)}
+.entry p{margin:0;max-width:40em}
+.entry .links{margin-top:8px;display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:.78rem}
+
+footer{padding-block:36px 56px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-family:var(--display);font-size:.9rem}
+footer p{margin:4px 0}
+
+@media (max-width:780px){
+  .intro{grid-template-columns:1fr;gap:24px;padding-block:32px 28px}
+  ol.steps{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr}
+  .entry{grid-template-columns:1fr;gap:8px}
+}
+@media (max-width:460px){ol.steps{grid-template-columns:1fr}}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:32px;padding:22px 24px;border:1px solid var(--rule);border-top:2px solid var(--accent);background:var(--plot);margin-bottom:24px}
+.lead h3{font-size:1.4rem;margin:6px 0 4px}
+.lead .aff{font-family:var(--display);font-size:.88rem;color:var(--muted);margin:0}
+.lead ul{margin:0;padding-left:18px}
+.lead li{margin:2px 0}
+.people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}
+.person{padding-block:12px;border-top:1px solid var(--rule)}
+.person h3{font-size:1rem;margin:0 0 2px}
+.person p{margin:0;font-size:.93rem;color:var(--muted)}
+.funding{margin-top:24px;font-family:var(--display);font-size:.84rem;color:var(--muted);max-width:60em}
+@media (max-width:780px){.lead{grid-template-columns:1fr;gap:12px}.people{grid-template-columns:1fr}}
+
+.award{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:18px 0 0;padding:10px 14px;border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--plot);font-family:var(--display);font-size:.92rem;max-width:36em}
+.award strong{font-weight:600}
+</style>
+</head>
+<body>
+<div class="pad"><div class="wrap">
+  <header class="top">
+    <div class="crumb"><a href="../">Vincenzo Esposito</a><span>/</span>Protonic thin films</div>
+    <nav aria-label="Sections">
+      <a href="#findings">Findings</a>
+      <a href="#people">People</a>
+      <a href="#paper">Paper</a>
+    </nav>
+  </header>
+  <div class="intro">
+    <div>
+      <span class="label">Small, 2026</span>
+      <h1 style="letter-spacing:-.01em;font-size:clamp(2rem,5vw,3.1rem);margin-top:10px">Lattice distortion and transient enhancement of ionic conductivity in protonic ceramic thin films</h1>
+      <p class="body">Strain is a standard lever for faster ion transport in proton-conducting oxides, but it relaxes within a few tens of nanometres and is usually measured only after growth, when the strained part is buried under a relaxed film. Here impedance is recorded <em>during</em> pulsed laser deposition of BaZr<sub>0.4</sub>Ce<sub>0.4</sub>Y<sub>0.1</sub>Gd<sub>0.1</sub>O<sub>3−δ</sub> (BZCYGO) on SrTiO<sub>3</sub>. The first nanometres conduct far better than the rest, and the gain fades over the same 10–20&nbsp;nm in which TEM sees the lattice relax.</p>
+    </div>
+    <dl class="facts">
+      <dt>Film</dt><dd>BaZr<sub>0.4</sub>Ce<sub>0.4</sub>Y<sub>0.1</sub>Gd<sub>0.1</sub>O<sub>3−δ</sub> on SrTiO<sub>3</sub>(100)</dd>
+      <dt>Growth</dt><dd>Pulsed laser deposition at 700&nbsp;°C, 6.5&nbsp;×&nbsp;10<sup>−2</sup>&nbsp;mbar O<sub>2</sub></dd>
+      <dt>In situ</dt><dd>Impedance every 30 pulses (≈&nbsp;0.5&nbsp;nm) through buried Pt electrodes</dd>
+      <dt>Probes</dt><dd>GIXRD, reciprocal space maps, HAADF-STEM, ex situ EIS in dry and humid gas, MD with the PET-MAD potential</dd>
+    </dl>
+  </div>
+</div></div>
+<figure class="film pad" style="margin:0">
+  <div class="wrap">
+    <video id="film" autoplay muted loop playsinline preload="metadata" poster="poster.jpg" aria-label="Animated summary of in situ impedance during growth of a strained protonic ceramic film, its lattice relaxation and the faster proton hopping between closer oxygen ions">
+      <source src="Protonic_thin_films.mp4" type="video/mp4">
+    </video>
+    <figcaption><span>Why the first nanometres of a protonic film conduct best, in 32 s. No sound.</span><button id="toggle" type="button">Pause</button></figcaption>
+  </div>
+</figure>
+<div class="pad"><div class="wrap">
+  <section id="findings">
+    <div class="sechead">
+      <h2>Findings</h2>
+      <p>Key quantity on the left.</p>
+    </div>
+    <article class="entry">
+      <div class="num">≈ 26×<small>effective conductivity, strained<br>layer vs relaxed film, 700&nbsp;°C</small></div>
+      <div><h3>A transient high-conductivity regime</h3><p>The layer model gives σ<sub>0</sub>&nbsp;=&nbsp;0.756&nbsp;S&nbsp;cm<sup>−1</sup> for the strained region at the substrate and σ<sub>B</sub>&nbsp;=&nbsp;0.0294&nbsp;S&nbsp;cm<sup>−1</sup> for the relaxed film. A baseline on bare Pt/SrTiO<sub>3</sub> is more than three orders of magnitude more resistive, so the substrate does not explain the gain.</p></div>
+    </article>
+    <article class="entry">
+      <div class="num">10–20 nm<small>thickness window of the<br>transport transition</small></div>
+      <div><h3>Transport follows the lattice</h3><p>Conductance rises steeply during strained growth, bends over between about 10 and 20&nbsp;nm and then grows linearly like an ordinary relaxed film. TEM lattice spacings relax from about 4.21 to 4.32&nbsp;Å over a similar distance from the interface.</p></div>
+    </article>
+    <article class="entry">
+      <div class="num">−1.85 % / +1.80 %<small>in-plane / out-of-plane strain<br>at the BZCYGO/SrTiO<sub>3</sub> interface</small></div>
+      <div><h3>A coherent, distorted start</h3><p>Local spacings of d<sub>010</sub>&nbsp;=&nbsp;4.25&nbsp;Å and d<sub>001</sub>&nbsp;=&nbsp;4.41&nbsp;Å against the bulk 4.33&nbsp;Å show in-plane compression and out-of-plane expansion, with continuous lattice fringes and oriented perovskite growth from the earliest stage.</p></div>
+    </article>
+    <article class="entry">
+      <div class="num">0.40–0.60 eV<small>apparent activation energy,<br>≈ 5&nbsp;nm strained film</small></div>
+      <div><h3>Protons benefit too</h3><p>Ex situ, the ultrathin film keeps higher conductivity and lower apparent activation energies than a ≈&nbsp;90&nbsp;nm relaxed film (0.48–0.67&nbsp;eV), in dry and in humidified atmospheres, consistent with proton incorporation.</p></div>
+    </article>
+    <article class="entry">
+      <div class="num">0.355 → 0.324 nm<small>O–O distance along the hop,<br>relaxed → strained lattice</small></div>
+      <div><h3>Shorter hops, lower barriers</h3><p>Molecular dynamics on TEM-derived lattices lowers the proton migration barrier from 0.332 to 0.285&nbsp;eV and the oxygen-vacancy barrier from 0.28 to 0.16&nbsp;eV. The early, strained growth window is a route to faster ultrathin electrolytes.</p></div>
+    </article>
+  </section>
+  <section id="people">
+    <div class="sechead">
+      <h2>People</h2>
+      <p>Affiliations and roles as stated in the paper.</p>
+    </div>
+    <div class="lead">
+      <div>
+        <span class="label">First author</span>
+        <h3>D. C. O. S. Neves</h3>
+        <p class="aff">DTU Energy and Universidade Federal do ABC (UFABC), Brazil.</p>
+      </div>
+      <ul>
+        <li>Methodology and investigation</li>
+        <li>Review and editing</li>
+      </ul>
+    </div>
+    <div class="people">
+      <div class="person"><h3>A. S. Ferlauto</h3><p>UFABC. Methodology, funding, supervision.</p></div>
+      <div class="person"><h3>Milica Vasiljevic</h3><p>DTU Energy. Investigation, supervision.</p></div>
+      <div class="person"><h3>M. R. Felez</h3><p>UFABC. Investigation.</p></div>
+      <div class="person"><h3>F. C. Fonseca</h3><p>IPEN-CNEN, Brazil. Funding, resources.</p></div>
+      <div class="person"><h3>Victor Buratto Tinti</h3><p>DTU Energy. Investigation.</p></div>
+      <div class="person"><h3>S. Huang</h3><p>DTU Energy. Investigation.</p></div>
+      <div class="person"><h3>Javier Zamudio-García</h3><p>DTU Energy. Methodology, investigation, visualization.</p></div>
+      <div class="person"><h3>David Marrero-López</h3><p>Universidad de Málaga. Investigation.</p></div>
+      <div class="person"><h3>D. Tisi</h3><p>DTU Energy. Methodology, investigation, visualization.</p></div>
+      <div class="person"><h3>Ivano E. Castelli</h3><p>DTU Energy. Methodology, investigation.</p></div>
+      <div class="person"><h3>D. Z. de Florio</h3><p>UFABC. Methodology, investigation, visualization, funding, supervision, original draft.</p></div>
+      <div class="person"><h3>Vincenzo Esposito</h3><p>DTU Energy. Conceptualization, methodology, investigation, funding, supervision, original draft. Corresponding author.</p></div>
+    </div>
+    <p class="funding">Funding acknowledged in the paper includes the Independent Research Fund Denmark project NEMO, M-ERA.NET (DEMETRA), the Spanish MCIN/AEI and Junta de Andalucía, and the Brazilian agencies CNEN, CNPq, FAPESP and CAPES.</p>
+  </section>
+  <section id="paper">
+    <div class="sechead"><h2>Paper</h2></div>
+    <article class="entry">
+      <div class="num">2026<small>Small, e77152</small></div>
+      <div>
+        <h3>Lattice distortion and transient enhancement of ionic conductivity in protonic ceramic thin films</h3>
+        <div class="meta">D. C. O. S. Neves, A. S. Ferlauto, M. Vasiljevic, M. R. Felez, F. C. Fonseca, V. B. Tinti, S. Huang, J. Zamudio-Garcia, D. Marrero-López, D. Tisi, I. E. Castelli, D. Z. de Florio, V. Esposito. Small (2026), e77152.</div>
+        <div class="links"><a href="https://doi.org/10.1002/smll.77152" target="_blank" rel="noopener">doi:10.1002/smll.77152</a></div>
+      </div>
+    </article>
+  </section>
+  <footer>
+    <div><span class="label">Back</span><p><a href="../">Vincenzo Esposito, homepage</a></p></div>
+    <div><span class="label">Related</span><p><a href="../tetragonal-ceria/">Tetragonal ceria</a> · <a href="../ysz/">YSZ</a> · <a href="../soec-stack/">SOEC stack</a></p></div>
+    <div><span class="label">Contact</span><p><a href="https://orbit.dtu.dk/en/persons/vincenzo-esposito/" target="_blank" rel="noopener">DTU Orbit profile</a></p></div>
+    <div><span class="label">Privacy</span><p><a href="../privacy/">No cookies, no tracking</a></p></div>
+  </footer>
+</div></div>
+<script>
+(function(){
+  const v=document.getElementById('film'), b=document.getElementById('toggle');
+  if(!v||!b) return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();b.textContent='Play'}
+  b.addEventListener('click',()=>{if(v.paused){v.play().catch(()=>{});b.textContent='Pause'}else{v.pause();b.textContent='Play'}});
+})();
+</script>
+</body>
+</html>
