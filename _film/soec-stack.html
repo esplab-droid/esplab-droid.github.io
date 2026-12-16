@@ -1,0 +1,174 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Corm;src:url(fontsource-cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Corm;src:url(fontsource-cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Corm;src:url(fontsource-cormorant-garamond/files/cormorant-garamond-latin-400-italic.woff2);font-style:italic;font-weight:400}
+@font-face{font-family:Corm;src:url(fontsource-cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2);font-style:italic;font-weight:500}
+@font-face{font-family:PMono;src:url(../fonts/ibm-plex-mono-latin-400-normal.woff2)}
+@font-face{font-family:PSans;src:url(../fonts/ibm-plex-sans-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:PSans;src:url(../fonts/ibm-plex-sans-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:PSans;src:url(../fonts/ibm-plex-sans-latin-600-normal.woff2);font-weight:600}
+html,body{margin:0;background:#0a1120}canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib.js"></script>
+<script>
+// Film: Bilalis et al., Nature Communications 2026. Record stack durability in industrial solid oxide steam electrolysis through operational control.
+const S=[[0,4.8],[4.8,10.3],[10.3,15.8],[15.8,21.6],[21.6,26.5],[26.5,32]];
+const DUR=32, N=4, FOOT='Bilalis et al.  ·  Nature Communications 2026  ·  DTU Energy';
+const EL='#86aee6', FC='#e8964f', H2C='#5fc9c0';
+
+// isometric stack of n cells
+function stack(cx,cy,n,w,dz,a,t,glow=1,groups=false){
+  x.save();x.globalAlpha=a;
+  const dx=w*.5,dy=w*.22;
+  for(let i=0;i<n;i++){const y=cy-i*dz;const g=Math.floor(i/9);
+    const col=groups&&g%2?'#2c3b58':'#263350';
+    x.fillStyle=col;x.beginPath();x.moveTo(cx-dx,y);x.lineTo(cx,y+dy);x.lineTo(cx+dx,y);x.lineTo(cx,y-dy);x.closePath();x.fill();
+    const pulse=.25+.25*Math.sin(t*2-i*.18);
+    x.strokeStyle=rgba(glow>.5?C.gold:C.blue,(.25+pulse*.6)*glow);x.lineWidth=1;x.beginPath();x.moveTo(cx-dx,y);x.lineTo(cx,y+dy);x.lineTo(cx+dx,y);x.stroke()}
+  // top plate
+  const yt=cy-n*dz;x.fillStyle='#3a4866';x.beginPath();x.moveTo(cx-dx,yt);x.lineTo(cx,yt+dy);x.lineTo(cx+dx,yt);x.lineTo(cx,yt-dy);x.closePath();x.fill();
+  x.restore();
+}
+function bubbles(cx,cy,t,a,col,n=14,spread=160,rise=260){x.save();const r=rng(3);
+  for(let i=0;i<n;i++){const ph=(t*.3+r())%1;const X=cx+(r()-.5)*spread+Math.sin(t+i)*8,Y=cy-ph*rise;x.globalAlpha=a*Math.sin(ph*Math.PI)*.8;
+    x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();x.arc(X,Y,4+r()*5,0,7);x.stroke()}x.restore()}
+function s0(t,a){
+  x.save();x.globalAlpha=a;
+  stack(1420,780,70,420,6,a,t);bubbles(1420,330,t,a,H2C,18,240,220);
+  x.globalAlpha=a*ramp(t,.1,.8);
+  x.strokeStyle=C.gold;x.lineWidth=1.5;x.beginPath();x.moveTo(135,330);x.lineTo(179,330);x.stroke();
+  spaced('NATURE COMMUNICATIONS  ·  2026  ·  DTU ENERGY',195,336,17,C.gold,4);
+  x.globalAlpha=a*ramp(t,.3,1.3);txt(`${Math.round(25000*ramp(t,.3,3.2)).toLocaleString('en-US')} hours`,130,450,`400 104px ${SERIF}`,C.ink);
+  x.globalAlpha=a*ramp(t,.8,1.8);txt('of steam electrolysis',130,555,`italic 400 96px ${SERIF}`,C.gold);
+  x.globalAlpha=a*ramp(t,1.4,2.4);
+  txt('A full industrial stack that barely ages,',135,630,`400 27px ${SANS}`,C.muted);
+  txt('by changing how it is operated',135,668,`400 27px ${SANS}`,C.muted);
+  x.restore();
+}
+function s1(t,a){
+  const lt=t-S[1][0];chrome(1,N,'THE STACK','Seventy cells making hydrogen',lt,a,FOOT);
+  x.save();x.globalAlpha=a;
+  stack(470,860,70,360,6.4,a,t,.6,true);
+  // group brackets
+  x.globalAlpha=a*ramp(lt,.6,1.3);
+  for(let g=0;g<8;g++){const n0=g*9,n1=g===7?70:g*9+9;const y0=860-n0*6.4,y1=860-n1*6.4;const X=470+190;
+    x.strokeStyle=rgba(C.gold,.55);x.lineWidth=1.2;x.beginPath();x.moveTo(X,y0-3);x.lineTo(X+10,y0-3);x.lineTo(X+10,y1+3);x.lineTo(X,y1+3);x.stroke();
+    txt('G'+(g+1),X+20,(y0+y1)/2+7,`400 17px ${MONO}`,C.muted)}
+  txt('8 monitored groups',470+250,860-35*6.4,`italic 400 28px ${SERIF}`,C.gold);
+  // cell cross-section
+  const X0=1000,Wc=540,k=ramp(lt,1,1.8);x.globalAlpha=a*k;
+  const layers=[['LSCF–CGO oxygen electrode',22,'#5a4a7a'],['CGO barrier',8,'#6a6a7a'],['8YSZ electrolyte',12,'#c9ccd2'],['Ni–YSZ fuel electrode',70,'#2e5a48']];
+  let y=430;const ys={};
+  let ly=0;for(const [n,h,c] of layers){const hh=Math.max(h*1.6,18);x.fillStyle=c;x.fillRect(X0,y,Wc,hh);ys[n]=y;ly=Math.max(ly+24,y+hh/2+7);txt(n,X0+Wc+70,ly,`400 19px ${SANS}`,C.muted);x.strokeStyle=rgba(C.ink,.25);x.lineWidth=1;x.beginPath();x.moveTo(X0+Wc+4,y+hh/2);x.lineTo(X0+Wc+62,ly-6);x.stroke();y+=hh}
+  // steam in / H2 out under fuel electrode, O2 above
+  const fy=y+40;rich('H_2O',X0-10,fy+8,30,SERIF,EL,'right','400','italic');arrow(X0,fy,X0+200,fy,EL,2);
+  arrow(X0+Wc-200,fy,X0+Wc,fy,H2C,2);txt('H',X0+Wc+12,fy+8,`italic 400 30px ${SERIF}`,H2C);txt('2',X0+Wc+30,fy+16,`italic 400 20px ${SERIF}`,H2C);
+  txt('O',X0+Wc+12,400,`italic 400 30px ${SERIF}`,C.orange);txt('2',X0+Wc+33,408,`italic 400 20px ${SERIF}`,C.orange);arrow(X0+Wc-200,392,X0+Wc,392,C.orange,2);
+  // oxide ions crossing electrolyte upward
+  for(let i=0;i<7;i++){const ph=((lt*.7+i*.13)%1);const X=X0+50+i*75;const Y=lerp(y-20,430,ph);x.globalAlpha=a*k*Math.sin(ph*Math.PI);x.fillStyle=C.orange;x.beginPath();x.arc(X,Y,6,0,7);x.fill()}
+  x.globalAlpha=a*k;rich('O^2-',X0+Wc/2,y+100,26,SERIF,C.orange,'center','400','italic');
+  x.globalAlpha=a*ramp(lt,2,2.8);
+  para('A SolydEra stack with 80 cm² cells, run at about 750 °C by DynElectro: roughly 2.5 kg of hydrogen a day at about 3.3 kW.',X0,y+170,700,24,C.ink);
+  x.restore();
+}
+function s2(t,a){
+  const lt=t-S[2][0];chrome(2,N,'THE CONTROL','Flip the current, thirty times a second',lt,a,FOOT);
+  x.save();x.globalAlpha=a;
+  const X0=180,Y0=560,PW=1100,amp=150;const per=220; // px per cycle
+  x.strokeStyle=rgba(C.ink,.3);x.lineWidth=1;x.beginPath();x.moveTo(X0,Y0);x.lineTo(X0+PW,Y0);x.stroke();
+  const off=(lt*90)%per;
+  x.save();x.beginPath();x.rect(X0,Y0-amp-40,PW*ramp(lt,.3,1.6),2*amp+80);x.clip();
+  for(let c=-1;c<PW/per+1;c++){const xs=X0+c*per-off;const xe=xs+per*.897;
+    x.fillStyle=rgba(EL,.18);x.fillRect(xs,Y0-amp,per*.897,amp);x.fillStyle=rgba(FC,.3);x.fillRect(xe,Y0,per*.103,amp*.9)}
+  x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();
+  for(let c=-1;c<PW/per+1;c++){const xs=X0+c*per-off,xe=xs+per*.897;x.moveTo(xs,Y0-amp);x.lineTo(xe,Y0-amp);x.lineTo(xe,Y0+amp*.9);x.lineTo(xs+per,Y0+amp*.9);x.lineTo(xs+per,Y0-amp)}
+  x.stroke();x.restore();
+  x.globalAlpha=a*ramp(lt,1,1.8);
+  txt('electrolysis',X0,Y0-amp-24,`italic 400 32px ${SERIF}`,EL);txt('takes heat',X0+170,Y0-amp-24,`400 20px ${SANS}`,C.muted);
+  txt('fuel-cell pulse',X0,Y0+amp+60,`italic 400 32px ${SERIF}`,FC);txt('gives heat',X0+205,Y0+amp+60,`400 20px ${SANS}`,C.muted);
+  txt('≈ 90 %',X0+PW+30,Y0-amp/2+10,`400 26px ${MONO}`,EL);txt('≈ 10 %',X0+PW+30,Y0+amp/2+10,`400 26px ${MONO}`,FC);
+  x.globalAlpha=a*ramp(lt,1.8,2.6);
+  para('AC:DC operation: each 33 ms cycle is mostly electrolysis with a short reversed, fuel-cell pulse.',1440,450,340,24,C.ink);
+  x.globalAlpha=a*ramp(lt,3,3.8);
+  para('The reversal relaxes the electrode polarisation and keeps heat in balance across the stack.',1440,660,340,24,C.muted);
+  x.restore();
+}
+function s3(t,a){
+  const lt=t-S[3][0];chrome(3,N,'THE RESULT','Twenty-five thousand hours, almost flat',lt,a,FOOT);
+  x.save();x.globalAlpha=a;
+  const X0=230,Y0=860,PW=1000,PH=500,TM=25000;
+  const xs=h=>X0+h/TM*PW, ys=v=>Y0-PH/2-v*PH/2/6; // v: % change, ±6 %
+  x.strokeStyle=rgba(C.ink,.5);x.lineWidth=1.5;x.beginPath();x.moveTo(X0,Y0-PH);x.lineTo(X0,Y0);x.lineTo(X0+PW,Y0);x.stroke();
+  for(const h of [0,5000,10000,15000,20000,25000]){x.beginPath();x.moveTo(xs(h),Y0);x.lineTo(xs(h),Y0+8);x.stroke();txt(h?(h/1000)+'k':'0',xs(h),Y0+34,`400 18px ${MONO}`,C.muted,'center')}
+  txt('operating time (h)',X0+PW,Y0+70,`400 20px ${SANS}`,C.muted,'right');
+  x.save();x.translate(X0-40,Y0-PH/2);x.rotate(-Math.PI/2);txt('stack voltage change',0,0,`400 20px ${SANS}`,C.muted,'center');x.restore();
+  spaced('SCHEMATIC, RATES FROM THE PAPER',X0+20,Y0-PH-14,13,C.muted,3);
+  // previous record
+  x.globalAlpha=a*ramp(lt,.5,1.2);x.strokeStyle=rgba(C.ink,.35);x.setLineDash([5,7]);x.beginPath();x.moveTo(xs(9500),Y0);x.lineTo(xs(9500),Y0-PH+30);x.stroke();x.setLineDash([]);
+  txt('previous full-stack record ≈ 9,500 h',xs(9500)+10,Y0-PH+50,`italic 400 24px ${SERIF}`,C.muted);
+  // DC reference: 11.5 %/kh
+  x.globalAlpha=a*ramp(lt,.8,1.4);const dk=ramp(lt,.8,2);
+  x.strokeStyle=C.red;x.lineWidth=3;x.beginPath();x.moveTo(xs(0),ys(0));x.lineTo(xs(520*dk),ys(6*dk));x.stroke();
+  txt('DC: 11.5 % per 1000 h',xs(900),ys(5.6),`400 22px ${SANS}`,C.red);
+  // AC:DC trace
+  const pr=ramp(lt,1.4,4.6);const r=rng(11);const nz=Array.from({length:401},()=>r()-.5);
+  x.globalAlpha=a;x.strokeStyle=C.gold;x.lineWidth=3;x.beginPath();
+  for(let s=0;s<=400*pr;s++){const h=s/400*TM;const v=h<2700?1.0*Math.sqrt(h/2700):1.0+0.05e-3*(h-2700);
+    const px=xs(h),py=ys(v)+nz[s]*3;s?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+  x.globalAlpha=a*ramp(lt,4.2,4.9);txt('AC:DC: 0.05 % per 1000 h',xs(13000),ys(1.0)-70,`400 22px ${SANS}`,C.gold);
+  x.globalAlpha=a*ramp(lt,1.2,2);txt(Math.round(TM*pr).toLocaleString('en-US')+' h',X0+PW+30,ys(1.0)+8,`400 28px ${MONO}`,C.gold);
+  x.globalAlpha=a*ramp(lt,2.4,3.2);
+  para('After about 2,700 h of conditioning, the voltage drifts by only 0.05 % per thousand hours for 22,000 h: 0.65 mV per cell.',1420,430,360,24,C.ink);
+  x.globalAlpha=a*ramp(lt,3.8,4.6);
+  para('The longest and lowest-degradation test reported for a full stack.',1420,660,360,24,C.muted);
+  x.restore();
+}
+// Ni-YSZ microstructure panel
+const grains=(()=>{const r=rng(21);return Array.from({length:150},()=>({u:r(),v:r(),s:r()*.6+.7,ni:r()<.5}))})();
+function micro(X,Y,w,h,a,detached){
+  x.save();x.globalAlpha=a;x.beginPath();x.rect(X,Y,w,h);x.clip();
+  x.fillStyle='#1b2232';x.fillRect(X,Y,w,h);
+  for(const g of grains){const gy=Y+g.v*h,gx=X+g.u*w;let on=g.ni;
+    if(detached&&g.ni&&g.v<.32)on=(g.u*7%1)<.25; // Ni lost near the electrolyte
+    const r=14*g.s;if(g.ni&&!on){x.fillStyle='#0c111b';x.beginPath();x.arc(gx,gy,r*.9,0,7);x.fill();continue}
+    x.fillStyle=on?'#46c88a':'#8f98a8';x.globalAlpha=a*(on?.85:.55);x.beginPath();x.arc(gx,gy,r,0,7);x.fill();x.globalAlpha=a}
+  x.restore();x.save();x.globalAlpha=a;
+  x.fillStyle='#c9ccd2';x.fillRect(X,Y-14,w,14);txt('YSZ electrolyte',X+w/2,Y-24,`400 18px ${SANS}`,C.muted,'center');
+  x.strokeStyle=rgba(C.ink,.25);x.strokeRect(X,Y-14,w,h+14);x.restore();
+}
+function s4(t,a){
+  const lt=t-S[4][0];chrome(4,N,'WHY IT LASTS','Same materials, slower ageing',lt,a,FOOT);
+  x.save();x.globalAlpha=a;
+  const k1=ramp(lt,.3,1),k2=ramp(lt,1,1.7);
+  micro(180,420,420,400,a*k1,true);micro(700,420,420,400,a*k2,false);
+  x.globalAlpha=a*k1;txt('typical after DC electrolysis',390,880,`italic 400 28px ${SERIF}`,C.red,'center');txt('Ni lost near the electrolyte (schematic)',390,912,`400 18px ${SANS}`,C.muted,'center');
+  x.globalAlpha=a*k2;txt('after 25,000 h AC:DC',910,880,`italic 400 28px ${SERIF}`,C.gold,'center');txt('Ni network intact (schematic)',910,912,`400 18px ${SANS}`,C.muted,'center');
+  x.globalAlpha=a*ramp(lt,1.6,2.3);x.fillStyle='#46c88a';x.fillRect(1240,432,22,10);txt('Ni',1272,442,`400 18px ${SANS}`,C.muted);x.fillStyle='#8f98a8';x.fillRect(1320,432,22,10);txt('YSZ',1352,442,`400 18px ${SANS}`,C.muted);
+  x.globalAlpha=a*ramp(lt,1.8,2.6);
+  para('Post-test microscopy: Ni percolation preserved at the electrolyte interface, no detectable silicon, no interfacial cracking.',1240,520,520,24,C.ink);
+  x.globalAlpha=a*ramp(lt,3,3.8);
+  para('At 0.05 % per 1000 h, the projected stack life exceeds a decade, pulling hydrogen cost toward alkaline and PEM electrolysis.',1240,700,520,24,C.muted);
+  x.restore();
+}
+function s5(t,a){
+  const lt=t-S[5][0];
+  x.save();x.globalAlpha=a;
+  stack(1560,800,70,360,6,a*.9,t);bubbles(1560,400,t,a,H2C,14,200,200);
+  x.globalAlpha=a*ramp(lt,.1,.8);spaced('NATURE COMMUNICATIONS  ·  2026  ·  DTU ENERGY',160,300,17,C.gold,4);
+  x._a=a;
+  serifLines([['Record stack durability',0],['in industrial solid oxide',0],['steam electrolysis',1],['through operational control',0]],156,385,60,1.12,.3,lt);
+  x.globalAlpha=a*ramp(lt,1.6,2.3);
+  x.strokeStyle=rgba(C.gold,.6);x.lineWidth=1.2;x.beginPath();x.moveTo(160,642);x.lineTo(200,642);x.stroke();
+  txt('Vasileios Bilalis',160,694,`400 34px ${SERIF}`,C.ink);
+  spaced('FIRST AUTHOR',160,722,13,C.gold,3);
+  x.globalAlpha=a*ramp(lt,2.1,2.8);
+  txt('with O. F. Sloth, T. E. L. Smitshuysen, J. Beyrami, M. L. Traulsen, M. N. Nielsen, D. Montinaro,',160,768,`400 19px ${SANS}`,C.muted);
+  txt('J. P. Ouweltjes, H. L. Frandsen, M. Chen, M. B. Mogensen, S. H. Jensen, V. Esposito',160,796,`400 19px ${SANS}`,C.muted);
+  txt('DTU Energy  ·  DynElectro  ·  SolydEra  ·  Aalborg University',160,834,`400 17px ${SANS}`,C.dim);
+  x.restore();
+}
+makeRender(S,[s0,s1,s2,s3,s4,s5],DUR);
+</script></body></html>
