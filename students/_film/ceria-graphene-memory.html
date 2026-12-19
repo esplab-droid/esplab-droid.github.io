@@ -1,0 +1,332 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Corm;src:url(fontsource-cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Corm;src:url(fontsource-cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Corm;src:url(fontsource-cormorant-garamond/files/cormorant-garamond-latin-400-italic.woff2);font-style:italic;font-weight:400}
+@font-face{font-family:Corm;src:url(fontsource-cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2);font-style:italic;font-weight:500}
+@font-face{font-family:PMono;src:url(fontsource-ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2)}
+html,body{margin:0;background:#0a1120}
+canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const W=1920,H=1080,cv=document.getElementById('c'),x=cv.getContext('2d');
+const C={bg:'#0a1120',ink:'#e6e9ef',muted:'#8c96a8',dim:'#4a5468',gold:'#d8b25c',blue:'#86aee6',green:'#46e38a',red:'#e46a5b',line:'#2a3446'};
+const SANS='Inter, "DejaVu Sans", sans-serif',SERIF='Corm, serif',MONO='PMono, monospace';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease=t=>{t=cl(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
+const ramp=(t,a,b)=>ease((t-a)/(b-a));
+const lerp=(a,b,k)=>a+(b-a)*k;
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+
+// scenes: [start, end]
+const S=[[0,5.5],[5.5,12],[12,18.5],[18.5,30],[30,37],[37,45.5]];
+const DUR=45.5;
+
+const dust=(()=>{const r=rng(7);return Array.from({length:70},()=>({x:r()*W,y:r()*H,s:r()*1.6+.4,v:r()*6+2,a:r()*.25+.05}))})();
+function bg(t){
+  x.fillStyle=C.bg;x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(W*.62,H*.45,50,W*.62,H*.45,W*.75);
+  g.addColorStop(0,'rgba(30,48,82,0.55)');g.addColorStop(1,'rgba(10,17,32,0)');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(const d of dust){const y=(d.y-d.v*t+H*10)%H;x.fillStyle=`rgba(200,215,240,${d.a})`;x.beginPath();x.arc(d.x,y,d.s,0,7);x.fill()}
+}
+function txt(s,X,Y,font,col,al='left',a=1){x.globalAlpha*=a;x.font=font;x.fillStyle=col;x.textAlign=al;x.textBaseline='alphabetic';x.fillText(s,X,Y);x.globalAlpha/=a||1}
+function spaced(s,X,Y,size,col,sp=3,al='left'){x.font=`${size}px ${MONO}`;x.fillStyle=col;x.textBaseline='alphabetic';
+  let w=0;for(const ch of s)w+=x.measureText(ch).width+sp;let cx=al==='center'?X-w/2:X;x.textAlign='left';for(const ch of s){x.fillText(ch,cx,Y);cx+=x.measureText(ch).width+sp}}
+function para(s,X,Y,maxW,size,col,lh=1.5,a=1){x.font=`300 ${size}px ${SANS}`;x.fillStyle=col;x.textAlign='left';const ws=s.split(' ');let line='',y=Y;x.globalAlpha*=a;
+  for(const w of ws){const tt=line?line+' '+w:w;if(x.measureText(tt).width>maxW){x.fillText(line,X,y);line=w;y+=size*lh}else line=tt}x.fillText(line,X,y);x.globalAlpha/=a||1;return y}
+function chrome(n,label,title,lt,a){
+  x.save();x.globalAlpha=a;
+  const k=ramp(lt,0,.8);
+  x.strokeStyle=C.gold;x.lineWidth=1.5;x.beginPath();x.moveTo(135,112);x.lineTo(135+44*k,112);x.stroke();
+  spaced(label,195,118,17,C.gold,4);
+  x.globalAlpha=a*ramp(lt,.1,.9);
+  txt(title,133,205+12*(1-ramp(lt,.1,.9)),`400 70px ${SERIF}`,C.ink);
+  x.globalAlpha=a*.9;
+  txt('MSc thesis project  ·  DTU Energy',135,1010,`300 17px ${SANS}`,C.dim);
+  x.strokeStyle=rgba(C.gold,.35);x.lineWidth=1;x.beginPath();x.moveTo(135,1026);x.lineTo(560,1026);x.stroke();
+  txt(`0${n}`,1742,1010,`italic 500 30px ${SERIF}`,C.gold,'right');
+  txt(' / 05',1790,1010,`italic 400 26px ${SERIF}`,C.dim,'right');
+  x.restore();
+}
+function sceneAlpha(t,i){const [a,b]=S[i];return Math.min(ramp(t,a,a+.7),1-ramp(t,b-.6,b))}
+
+// ---------- Film 7: solid-state electrochemical memory in ceria/graphene heterostructures
+const OX='#e46a5b',VAC='#9fb2d4',GR='#cfd8e6',CER='#e8d9b0';
+function arrow(x0,y0,x1,y1,col,w=4,hs=16){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();
+  const an=Math.atan2(y1-y0,x1-x0);x.beginPath();x.moveTo(x1+Math.cos(an)*4,y1+Math.sin(an)*4);x.lineTo(x1-Math.cos(an-.45)*hs,y1-Math.sin(an-.45)*hs);x.lineTo(x1-Math.cos(an+.45)*hs,y1-Math.sin(an+.45)*hs);x.fill()}
+// isometric projection: world (u along right-down, v along left-down, z up)
+function iso(ox,oy,s,u,v,z){return [ox+(u-v)*s*.866,oy+(u+v)*s*.5-z*s]}
+function face(pts,fill,stroke){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=1.2;x.stroke()}}
+function box(ox,oy,s,u0,u1,v0,v1,z0,h,top,left,right){
+  const P=(u,v,z)=>iso(ox,oy,s,u,v,z);
+  face([P(u0,v1,z0),P(u1,v1,z0),P(u1,v1,z0+h),P(u0,v1,z0+h)],left,'rgba(255,255,255,.12)');
+  face([P(u1,v0,z0),P(u1,v1,z0),P(u1,v1,z0+h),P(u1,v0,z0+h)],right,'rgba(255,255,255,.12)');
+  face([P(u0,v0,z0+h),P(u1,v0,z0+h),P(u1,v1,z0+h),P(u0,v1,z0+h)],top,'rgba(255,255,255,.18)');
+}
+function slab(ox,oy,s,L,z0,h,top,left,right){box(ox,oy,s,0,L,0,L,z0,h,top,left,right)}
+// deterministic oxygen sites in the ceria slab (exposed on the front faces + top)
+const OSITES=(()=>{const r=rng(21),a=[];for(let i=0;i<7;i++)for(let k=0;k<3;k++)a.push({u:(i+.5)/7,k,ph:r()*6,vac:r()<.18});return a})();
+// heterostructure: gate (bottom), ceria, graphene on top. q in [-1,1]: oxygen pushed toward graphene (+) or pulled back (-)
+function hetero(ox,oy,s,a,q,opts={}){
+  const L=1;x.save();x.globalAlpha=a;
+  const P=(u,v,z)=>iso(ox,oy,s,u,v,z);
+  // gate electrode
+  slab(ox,oy,s,L,0,.06,'#d8b25c','#8c7134','#a3843d');
+  // ceria
+  slab(ox,oy,s,L,.06,.42,'#3a3426','#2a2519','#332d20');
+  // lattice dots on the right face (Ce: pale, O: red / vacancy: ring)
+  for(const o of OSITES){const zz=.12+o.k*.12;let lift=0;
+    if(o.k===2&&!o.vac)lift=Math.max(0,q)*.11*(.6+.4*Math.sin(o.ph));
+    const p=P(L,o.u,zz+lift*(1+o.k*0));
+    if(o.vac&&q>-.2){x.strokeStyle=VAC;x.lineWidth=1.6;x.beginPath();x.arc(p[0],p[1],s*.018,0,7);x.stroke()}
+    else{x.fillStyle=OX;x.beginPath();x.arc(p[0],p[1],s*.02,0,7);x.fill()}
+    const c=P(L,o.u+.035,zz+.06);x.fillStyle='rgba(232,217,176,.85)';x.beginPath();x.arc(c[0],c[1],s*.026,0,7);x.fill();}
+  // graphene: thin sheet with hex pattern on top, tinted by doping q
+  const z=.48+.004;
+  const tint=q>0?`rgba(120,200,255,${.25+.45*q})`:`rgba(255,170,120,${.25+.45*(-q)})`;
+  face([P(0,0,z),P(L,0,z),P(L,L,z),P(0,L,z)],opts.ox>0?`rgba(200,120,90,${.35+.4*opts.ox})`:tint,'rgba(220,230,245,.6)');
+  // hex lattice lines
+  x.strokeStyle=`rgba(225,235,250,${.45})`;x.lineWidth=1;const n=9,hx=1/n;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const cu=(i+.5)*hx,cv=(j+.5+(i%2)*.5)*hx;if(cv>.98)continue;x.beginPath();
+    for(let k=0;k<=6;k++){const an=k*Math.PI/3,pp=P(cu+Math.cos(an)*hx*.55,cv+Math.sin(an)*hx*.55,z);k?x.lineTo(pp[0],pp[1]):x.moveTo(pp[0],pp[1])}x.stroke()}
+  // oxidation marks (oxygen bound to graphene)
+  if(opts.ox>0){const r=rng(9);for(let i=0;i<Math.round(26*opts.ox);i++){const pp=P(.08+r()*.84,.08+r()*.84,z+.03);x.fillStyle=OX;x.beginPath();x.arc(pp[0],pp[1],s*.016,0,7);x.fill()}}
+  // contacts
+  box(ox,oy,s,0,1,0,.13,z,.035,'#c9a24e','#8c7134','#a3843d');box(ox,oy,s,0,1,.87,1,z,.035,'#c9a24e','#8c7134','#a3843d');
+  x.restore();
+  return P;
+}
+function contactsOnly(){}
+function s0(t,a){
+  x.save();x.globalAlpha=a;
+  const q=Math.sin(t*1.4)*.8;
+  hetero(1440,300,400,a,q);
+  const k=ramp(t,.2,1.2);
+  x.strokeStyle=C.gold;x.lineWidth=1.5;x.beginPath();x.moveTo(135,330);x.lineTo(135+44*k,330);x.stroke();
+  x.globalAlpha=a*k;spaced("MASTER'S THESIS PROJECT  ·  DTU ENERGY",195,336,17,C.gold,4);
+  x.globalAlpha=a*ramp(t,.5,1.6);txt('Can a memory',130,450,`400 104px ${SERIF}`,C.ink);
+  x.globalAlpha=a*ramp(t,1,2.1);txt('learn like a synapse?',130,560,`italic 400 104px ${SERIF}`,C.gold);
+  x.globalAlpha=a*ramp(t,1.6,2.6);
+  txt('Solid-state electrochemical memory in ceria/graphene heterostructures',135,630,`300 27px ${SANS}`,C.muted);
+  x.globalAlpha=a*ramp(t,2.2,3.2);
+  txt('Prof. Vincenzo Esposito',135,740,`500 26px ${SANS}`,C.ink);
+  spaced('SUPERVISOR',135,772,14,C.gold,4);
+  txt('Neuromorphic hardware  ·  oxygen-ion gating  ·  graphene readout',135,830,`300 20px ${SANS}`,C.muted);
+  spaced('DTU ENERGY  ·  KONGENS LYNGBY  ·  OPEN PROJECT',135,870,13,C.dim,3);
+  x.restore();
+}
+// neuron drawing
+function neuron(cx,cy,r,col,a,flip=1){x.save();x.globalAlpha=a;x.strokeStyle=col;x.lineWidth=2.2;
+  const rr=rng(cx|0);for(let i=0;i<6;i++){const an=(i/6)*Math.PI*2+.3;x.beginPath();x.moveTo(cx+Math.cos(an)*r,cy+Math.sin(an)*r);
+    const l=r*(1.4+rr()*.8);x.quadraticCurveTo(cx+Math.cos(an+.3)*l*.7,cy+Math.sin(an+.3)*l*.7,cx+Math.cos(an)*l,cy+Math.sin(an)*l);x.stroke()}
+  x.fillStyle=rgba(col,.25);x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.stroke();x.restore()}
+function s1(t,a){
+  const lt=t-S[1][0];chrome(1,'THE BRAIN','Memory and computing in the same place',lt,a);
+  x.save();x.globalAlpha=a;
+  // left: two neurons and a synapse
+  const n1=[260,520],n2=[640,520];
+  neuron(...n1,46,C.blue,a);neuron(...n2,46,C.blue,a);
+  x.strokeStyle=C.blue;x.lineWidth=3;x.beginPath();x.moveTo(n1[0]+46,n1[1]);x.lineTo(n2[0]-70,n2[1]);x.stroke();
+  // synapse knob with weight glow
+  const w=.5+.5*Math.sin(lt*.9);const sx=n2[0]-62;
+  const g=x.createRadialGradient(sx,n2[1],0,sx,n2[1],50);g.addColorStop(0,rgba(C.gold,.25+.6*w));g.addColorStop(1,rgba(C.gold,0));x.fillStyle=g;x.fillRect(sx-60,n2[1]-60,120,120);
+  x.fillStyle=C.gold;x.beginPath();x.arc(sx,n2[1],10+6*w,0,7);x.fill();
+  // spikes
+  for(let k=0;k<3;k++){const ph=((lt*.7+k/3)%1);const px=n1[0]+46+ph*(sx-n1[0]-46);x.fillStyle=C.ink;x.beginPath();x.arc(px,n1[1],5,0,7);x.fill()}
+  txt('synapse: a stored weight',sx,n2[1]+110,`italic 400 28px ${SERIF}`,C.gold,'center');
+  // right: CPU and memory with a busy bus
+  const k2=ramp(lt,2.2,3);x.globalAlpha=a*k2;
+  const bx=1020;x.strokeStyle=rgba(C.ink,.6);x.lineWidth=2;x.strokeRect(bx,430,200,180);x.strokeRect(bx+420,430,200,180);
+  txt('processor',bx+100,530,`italic 400 30px ${SERIF}`,C.ink,'center');txt('memory',bx+520,530,`italic 400 30px ${SERIF}`,C.ink,'center');
+  x.strokeStyle=rgba(C.ink,.35);x.beginPath();x.moveTo(bx+200,500);x.lineTo(bx+420,500);x.moveTo(bx+200,540);x.lineTo(bx+420,540);x.stroke();
+  for(let k=0;k<6;k++){const ph=((lt*1.6+k/6)%1);x.fillStyle=k%2?C.red:C.blue;x.fillRect(bx+205+ph*205,k%2?533:493,12,12)}
+  txt('data shuttled back and forth',bx+310,680,`italic 400 26px ${SERIF}`,C.red,'center');
+  x.globalAlpha=a*ramp(lt,.6,1.6);
+  para('In the brain, each synapse stores a weight and computes where it stores it.',135,820,700,25,C.ink);
+  x.globalAlpha=a*ramp(lt,3,4);
+  para('Conventional chips move data between memory and processor at every step. That traffic costs time and energy.',1020,820,700,25,C.muted);
+  x.restore();
+}
+function s2(t,a){
+  const lt=t-S[2][0];chrome(2,'THE SYNAPSE IN HARDWARE','Analog weights, written by ions',lt,a);
+  x.save();x.globalAlpha=a;
+  const X0=200,Y0=880,PW=980,PH=480;
+  x.strokeStyle=rgba(C.ink,.5);x.lineWidth=1.5;x.beginPath();x.moveTo(X0,Y0-PH);x.lineTo(X0,Y0);x.lineTo(X0+PW,Y0);x.stroke();
+  txt('write pulses  →',X0+PW,Y0+44,`300 20px ${SANS}`,C.muted,'right');
+  x.save();x.translate(X0-32,Y0-PH/2);x.rotate(-Math.PI/2);txt('channel conductance',0,0,`300 20px ${SANS}`,C.muted,'center');x.restore();
+  spaced('ILLUSTRATIVE',X0+20,Y0-PH-20,14,C.muted,3);
+  const N=40,pr=ramp(lt,.8,5.0);const n=Math.floor(N*pr);
+  const G=i=>i<20?.12+.7*(1-Math.exp(-(i+1)/9)):.12+.7*(1-Math.exp(-20/9))*Math.exp(-(i-19)/8);
+  x.strokeStyle=C.gold;x.lineWidth=3;x.beginPath();
+  for(let i=0;i<=n&&i<N;i++){const px=X0+(i/N)*PW,py=Y0-G(i)*PH,px2=X0+((i+1)/N)*PW;i?x.lineTo(px,py):x.moveTo(px,py);x.lineTo(px2,py)}x.stroke();
+  // pulse ticks
+  for(let i=0;i<n&&i<N;i++){const px=X0+(i/N+.5/N)*PW;x.fillStyle=i<20?C.blue:C.red;x.fillRect(px-2,Y0+6,4,12)}
+  x.globalAlpha=a*ramp(lt,1.4,2);txt('potentiation',X0+PW*.25,Y0-PH*.95,`italic 400 28px ${SERIF}`,C.blue,'center');
+  x.globalAlpha=a*ramp(lt,3.2,3.8);txt('depression',X0+PW*.75,Y0-PH*.95,`italic 400 28px ${SERIF}`,C.red,'center');
+  x.globalAlpha=a*ramp(lt,.6,1.6);
+  para('An electrochemical memory moves ions into or out of a channel. Each pulse nudges the conductance one small step, up or down.',1290,440,470,25,C.ink);
+  x.globalAlpha=a*ramp(lt,3.6,4.6);
+  para('Many stable levels, written with little energy and kept without power: a weight for a hardware neural network.',1290,660,470,25,C.muted);
+  x.restore();
+}
+// ---- cross-section of the stack: oxygen exchange between ceria and graphene
+const XS=(()=>{const cols=14,X0=250,dx=78,rowsY=[600,680,760,840];
+  const ce=[];for(let j=0;j<rowsY.length;j++)for(let i=0;i<cols;i++)ce.push([X0+i*dx+(j%2)*dx/2,rowsY[j]]);
+  const os=[];const oy=[548,640,720,800];for(let j=0;j<oy.length;j++)for(let i=0;i<cols-1;i++)os.push({x:X0+dx/2+i*dx+(j%2?dx/2:0)-(j%2?dx/2:0)*0,y:oy[j],row:j,i});
+  // mobile ions: start in the bottom O row, climb row by row to the top row (interface)
+  const cols6=[1,3,5,7,9,11];const mob=cols6.map((i,k)=>({i,k}));
+  return {cols,X0,dx,rowsY,ce,os,oy,mob};})();
+function xsec(t2,a){
+  const {cols,X0,dx,ce,os,oy,mob}=XS;
+  x.save();x.globalAlpha=a;
+  // progress of each mobile ion: 0 = bottom row (3), 1 = top row (0)
+  const prog=m=>{const w=ramp(t2,1.0+m.k*.12,2.9+m.k*.12),e=ramp(t2,3.9+m.k*.1,5.6+m.k*.1);return cl(w-e)};
+  const rowOf=p=>3-3*p; // continuous row index
+  const P=mob.map(m=>({m,p:prog(m)}));
+  const topFill=P.reduce((s2,o)=>s2+o.p,0)/P.length; // 0: vacancies at interface, 1: oxygen at interface
+  // gate electrode and layer bands
+  x.fillStyle='#d8b25c';x.fillRect(X0-40,880,cols*dx+40,22);
+  x.fillStyle='rgba(58,52,38,.55)';x.fillRect(X0-40,510,cols*dx+40,370);
+  // graphene: zigzag chain, tinted by doping
+  const gy=468;const n=topFill;const tint=`rgb(${Math.round(120+135*n)},${Math.round(200-30*n)},${Math.round(255-135*n)})`;
+  x.strokeStyle=tint;x.lineWidth=3;x.beginPath();
+  for(let k=0;k<=Math.round(cols*dx/26);k++){const px=X0-40+k*26,py=gy+(k%2?9:-9);k?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+  for(let k=0;k<=Math.round(cols*dx/26);k++){const px=X0-40+k*26,py=gy+(k%2?9:-9);x.fillStyle=tint;x.beginPath();x.arc(px,py,5,0,7);x.fill()}
+  // charge carriers in graphene
+  const nc=9;for(let k=0;k<nc;k++){const px=X0+k*(cols*dx/nc)+20+12*Math.sin(t2*2+k);x.globalAlpha=a*.9;
+    txt(n<.5?'−':'+',px,gy-26,`600 26px ${SANS}`,n<.5?'#78c8ff':'#ffaa78','center')}x.globalAlpha=a;
+  // which sites are occupied: static ions everywhere except the mobile columns, which hold one ion each
+  const mobCols=new Set(mob.map(m=>m.i));
+  for(const o of os){if(mobCols.has(o.i))continue;x.fillStyle=OX;x.beginPath();x.arc(o.x,o.y,9,0,7);x.fill()}
+  // mobile columns: one vacancy per column travels from the interface (row 0) down to row 3 as ions hop up, and back on erase
+  const ring=(sx,sy)=>{x.strokeStyle=VAC;x.lineWidth=2;x.setLineDash([3,3]);x.beginPath();x.arc(sx,sy,9,0,7);x.stroke();x.setLineDash([])};
+  const vacTop=[],vacBot=[];
+  for(const o of P){const sx=X0+dx/2+o.m.i*dx;const rv=3*o.p;const j=Math.min(2,Math.floor(rv)),f=rv-j;
+    const moving=f>.02&&f<.98&&((t2>1&&t2<3.2)||(t2>3.9&&t2<5.9));
+    for(let k=0;k<4;k++){
+      if(moving&&(k===j||k===j+1)){ring(sx,oy[k]);continue}
+      if(!moving&&k===Math.round(rv)){ring(sx,oy[k]);continue}
+      x.fillStyle=OX;x.beginPath();x.arc(sx,oy[k],9,0,7);x.fill()}
+    if(moving){const y=lerp(oy[j+1],oy[j],t2<3.5?f:1-f);const yy=t2<3.5?lerp(oy[j+1],oy[j],f):lerp(oy[j+1],oy[j],f);
+      const g=x.createRadialGradient(sx,yy,0,sx,yy,26);g.addColorStop(0,'rgba(255,140,120,.55)');g.addColorStop(1,'rgba(255,140,120,0)');x.fillStyle=g;x.fillRect(sx-28,yy-28,56,56);
+      x.fillStyle=OX;x.beginPath();x.arc(sx,yy,10,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke()}
+    (o.p<.5?vacTop:vacBot).push(sx)}
+  for(const [cx,cy] of ce){let c3=false;
+    if(cy===600)c3=vacTop.some(vx=>Math.abs(vx-cx)<dx*.75);
+    if(cy===840)c3=vacBot.some(vx=>Math.abs(vx-cx)<dx*.75);
+    x.fillStyle=c3?'#86aee6':'rgba(232,217,176,.95)';x.beginPath();x.arc(cx,cy,15,0,7);x.fill()}
+  // electron transfer arrows from Ce3+ at the interface into graphene (when vacancies sit at the top)
+  if(n<.5){x.globalAlpha=a*(1-2*n);for(const vx of vacTop){arrow(vx,575,vx,500,'#78c8ff',2.5,10)}x.globalAlpha=a}
+  // labels and legend
+  txt('graphene',X0-60,gy+8,`italic 400 26px ${SERIF}`,GR,'right');
+  txt('ceria',X0-60,700,`italic 400 26px ${SERIF}`,CER,'right');
+  txt('gate',X0-60,898,`italic 400 26px ${SERIF}`,C.gold,'right');
+  const LX=1480,LY=520;const leg=[[OX,'O²⁻ ion','fill'],[VAC,'oxygen vacancy','ring'],['rgba(232,217,176,.95)','Ce⁴⁺','fill'],['#86aee6','Ce³⁺','fill']];
+  leg.forEach(([col,lab,kind],k)=>{const yy=LY+k*44;if(kind==='ring'){x.strokeStyle=col;x.lineWidth=2;x.setLineDash([3,3]);x.beginPath();x.arc(LX,yy,10,0,7);x.stroke();x.setLineDash([])}else{x.fillStyle=col;x.beginPath();x.arc(LX,yy,10,0,7);x.fill()}txt(lab,LX+24,yy+8,`italic 400 26px ${SERIF}`,C.ink)});
+  // gate pulse trace
+  const TX=1460,TY=840,TW=300;x.strokeStyle=rgba(C.ink,.35);x.lineWidth=1.5;x.beginPath();x.moveTo(TX,TY);x.lineTo(TX+TW,TY);x.stroke();
+  x.strokeStyle=C.gold;x.lineWidth=3;x.beginPath();for(let k=0;k<=200;k++){const u=k/200,tt=u*6.3;const v=(tt>1&&tt<2.9)?1:(tt>3.9&&tt<5.6)?-1:0;const px=TX+u*TW,py=TY-v*34;k?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+  const cur=TX+cl(t2/6.3)*TW;x.fillStyle='#fff';x.beginPath();x.arc(cur,TY,5,0,7);x.fill();
+  txt('write',TX+TW*.31,TY-46,`italic 400 22px ${SERIF}`,C.muted,'center');txt('erase',TX+TW*.75,TY+56,`italic 400 22px ${SERIF}`,C.muted,'center');
+  spaced('ILLUSTRATIVE',X0-40,300+60,14,C.muted,3);
+  x.globalAlpha=a*ramp(t2,.4,1.2);
+  para(t2<1?'At rest, vacancies near the interface leave Ce³⁺ behind, and the graphene can take up their electrons.':t2<3.6?'A write pulse drives oxygen ions up, hopping from site to site. The vacancies travel down, and the graphene doping changes.':'An erase pulse sends the oxygen back down. The vacancies return to the interface and the doping reverses.',X0-40,980,1150,24,C.muted);
+  x.restore();
+}
+function s3(t,a){
+  const lt=t-S[3][0];const xk=ramp(lt,4.8,5.6);
+  if(lt<5.6)chrome(3,'THE DEVICE','Ceria stores the oxygen, graphene reads it',lt,a*(1-xk));
+  if(lt>4.8)chrome(3,'THE EXCHANGE','Inside the stack: oxygen on the move',lt-4.8,a*xk);
+  if(lt>4.8)xsec(lt-5.2,a*xk);
+  if(xk>=1)return;
+  a=a*(1-xk);
+  x.save();x.globalAlpha=a;
+  const pulse=lt<1?0:Math.sin((lt-1)*1.3);
+  const q=cl(pulse);
+  const P=hetero(560,500,380,a,q);
+  // labels
+  const lab=(u,v,z,t2,col,dx)=>{const p=P(u,v,z);x.strokeStyle=rgba(C.ink,.35);x.lineWidth=1;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+dx,p[1]);x.stroke();txt(t2,p[0]+dx+(dx>0?10:-10),p[1]+8,`italic 400 26px ${SERIF}`,col,dx>0?'left':'right')};
+  x.globalAlpha=a*ramp(lt,.4,1.2);
+  lab(1,0,.49,'graphene channel',GR,70);lab(1,0,.28,'ceria: oxygen reservoir',CER,70);lab(1,0,.03,'gate electrode',C.gold,70);
+  // gate pulse indicator
+  const gx=200,gy=880;x.globalAlpha=a;x.strokeStyle=rgba(C.ink,.35);x.lineWidth=1.5;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx+260,gy);x.stroke();
+  x.strokeStyle=C.gold;x.lineWidth=3;x.beginPath();for(let s2=0;s2<=100;s2++){const u=s2/100;const tt=lt-2.4+u*2.4;const v=tt<1?0:cl(Math.sin((tt-1)*1.3));const px=gx+u*260,py=gy-v*50;s2?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+  txt('gate voltage',gx+130,gy+40,`italic 400 24px ${SERIF}`,C.muted,'center');
+  // conductance meter
+  const mx=1300,my=860;x.strokeStyle=rgba(C.ink,.35);x.lineWidth=1.5;x.strokeRect(mx,my-150,40,150);
+  const lv=.5+.4*q;x.fillStyle=q>0?'rgba(120,200,255,.9)':'rgba(255,170,120,.9)';x.fillRect(mx+4,my-4-lv*142,32,lv*142);
+  txt('channel conductance',mx+20,my+40,`italic 400 24px ${SERIF}`,C.muted,'center');
+  x.globalAlpha=a*ramp(lt,1,2);
+  para('A gate pulse moves oxygen ions and vacancies in the ceria. The graphene on top senses the change as a shift in its conductance.',1180,330,580,24,C.ink);
+  x.restore();
+}
+function s4(t,a){
+  const lt=t-S[4][0];chrome(4,'THE QUESTION','Reversible doping, or oxidation?',lt,a);
+  x.save();x.globalAlpha=a;
+  const X0=200,Y0=880,PW=640,PH=500;
+  // region map: x gate voltage, y pulse duration
+  const bnd=u=>.95-.85*u; // boundary: above = oxidation
+  for(let i=0;i<64;i++)for(let j=0;j<50;j++){const u=(i+.5)/64,v=(j+.5)/50;const ox=v>bnd(u);x.fillStyle=ox?'rgba(228,106,91,.38)':'rgba(70,227,138,.22)';x.fillRect(X0+i*PW/64,Y0-(j+1)*PH/50,PW/64+1,PH/50+1)}
+  x.strokeStyle='rgba(255,255,255,.7)';x.setLineDash([7,7]);x.lineWidth=2;x.beginPath();for(let s2=0;s2<=50;s2++){const u=s2/50;const v=bnd(u);if(v<0||v>1)continue;const px=X0+u*PW,py=Y0-v*PH;s2?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();x.setLineDash([]);
+  x.strokeStyle=rgba(C.ink,.5);x.lineWidth=1.5;x.beginPath();x.moveTo(X0,Y0-PH);x.lineTo(X0,Y0);x.lineTo(X0+PW,Y0);x.stroke();
+  txt('gate voltage  →',X0+PW,Y0+44,`300 20px ${SANS}`,C.muted,'right');
+  x.save();x.translate(X0-32,Y0-PH/2);x.rotate(-Math.PI/2);txt('pulse length  →',0,0,`300 20px ${SANS}`,C.muted,'center');x.restore();
+  txt('reversible doping',X0+40,Y0-60,`italic 500 28px ${SERIF}`,C.green);
+  txt('oxidation',X0+PW-30,Y0-PH+50,`italic 500 28px ${SERIF}`,C.red,'right');
+  txt('?',X0+PW*.52,Y0-bnd(.52)*PH-14,`italic 500 40px ${SERIF}`,C.ink,'center');
+  spaced('ILLUSTRATIVE',X0+20,Y0-PH-20,14,C.muted,3);
+  // cursor path
+  const c=ramp(lt,1,5.6);const u=.12+.76*c,v=.15+.7*c*c;const ox=v>bnd(u);
+  const cx=X0+u*PW,cy=Y0-v*PH;x.fillStyle='rgba(7,9,13,.55)';x.beginPath();x.arc(cx,cy,22,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(cx,cy,14,0,7);x.stroke();x.fillStyle=C.gold;x.beginPath();x.arc(cx,cy,6,0,7);x.fill();
+  // Raman inset
+  const RX=1060,RY=760,RW=640,RH=280;
+  x.strokeStyle=rgba(C.ink,.5);x.lineWidth=1.5;x.beginPath();x.moveTo(RX,RY-RH);x.lineTo(RX,RY);x.lineTo(RX+RW,RY);x.stroke();
+  txt('Raman shift  →',RX+RW,RY+40,`300 20px ${SANS}`,C.muted,'right');spaced('RAMAN SPECTRUM OF THE CHANNEL',RX,RY-RH-20,14,C.gold,3);
+  const dAmp=ox?cl((v-bnd(u))*4):0;
+  const pk=(s2,c0,w)=>Math.exp(-Math.pow((s2-c0)/w,2));
+  x.strokeStyle=ox?C.red:C.green;x.lineWidth=3;x.beginPath();
+  for(let s2=0;s2<=300;s2++){const uu=s2/300;const y=.05+dAmp*.55*pk(uu,.18,.018)+.6*pk(uu,.3,.015)+.95*(1-.5*dAmp)*pk(uu,.78,.02);const px=RX+uu*RW,py=RY-y*RH*.9;s2?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+  txt('D',RX+.18*RW,RY-RH*.62,`italic 500 26px ${SERIF}`,dAmp>.1?C.red:C.dim,'center');txt('G',RX+.3*RW,RY-RH*.62,`italic 500 26px ${SERIF}`,C.ink,'center');txt('2D',RX+.78*RW,RY-RH*.95,`italic 500 26px ${SERIF}`,C.ink,'center');
+  x.globalAlpha=a*ramp(lt,.6,1.6);
+  para('Push too hard and oxygen bonds to the carbon: graphene turns towards graphene oxide, and the Raman D band appears.',1060,330,660,24,C.ink);
+  x.restore();
+}
+function s5(t,a){
+  const lt=t-S[5][0];const endK=ramp(lt,4.6,5.4);chrome(5,'YOUR PROJECT','Build, write, benchmark',lt,a*(1-endK));
+  x.save();x.globalAlpha=a;
+  const cols=[{n:'1',h:'Build',d:'Graphene channels on ceria films with a gate, plus a control on an oxide that does not conduct ions.'},
+              {n:'2',h:'Write and read',d:'Gate pulses under dry and humid atmospheres; conductance, Dirac point and Raman after each step.'},
+              {n:'3',h:'Benchmark',d:'Number of states, linearity, retention and cycling, and the window before oxidation sets in.'}];
+  cols.forEach((c,i)=>{
+    const X=150+i*560,k=ramp(lt,.4+i*.5,1.2+i*.5)*(1-endK);
+    x.globalAlpha=a*k;
+    x.strokeStyle=rgba(C.gold,.5);x.lineWidth=1.5;x.beginPath();x.moveTo(X,330);x.lineTo(X+460,330);x.stroke();
+    txt(c.n,X,420,`italic 500 64px ${SERIF}`,C.gold);txt(c.h,X+60,412,`400 48px ${SERIF}`,C.ink);
+    const iy=470;
+    if(i===0)hetero(X+230,iy+10,200,a*k,0);
+    if(i===1){x.strokeStyle=C.gold;x.lineWidth=3;x.beginPath();for(let s2=0;s2<=120;s2++){const u=s2/120;const v=Math.floor(u*8)%2;const px=X+60+u*340,py=iy+120-v*50;s2?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
+    if(i===2){x.strokeStyle=C.gold;x.lineWidth=3;x.beginPath();for(let s2=0;s2<=16;s2++){const u=s2/16;const y=iy+150-(.15+.7*(1-Math.exp(-s2/5)))*130;const px=X+80+u*300;s2?x.lineTo(px,y):x.moveTo(px,y);x.lineTo(px+300/16,y)}x.stroke()}
+    x.globalAlpha=a*k;para(c.d,X,iy+220,440,22,C.muted);
+  });
+  x.globalAlpha=a*endK;
+  spaced('OPEN MASTER\'S THESIS  ·  DTU ENERGY',W/2,440,18,C.gold,5,'center');
+  txt('Can a memory learn like a synapse?',W/2,540,`italic 400 76px ${SERIF}`,C.ink,'center');
+  txt('Prof. Vincenzo Esposito  ·  Ceria/graphene electrochemical memory',W/2,620,`300 26px ${SANS}`,C.muted,'center');
+  txt('Builds on J. K. Han, V. Buratto Tinti, D. H. Lee, W. Song, S. D. Bu, V. Esposito',W/2,690,`italic 400 26px ${SERIF}`,C.ink,'center');
+  txt('ACS Applied Electronic Materials 8, 9700 (2026)  ·  doi.org/10.1021/acsaelm.6c01903',W/2,728,`italic 400 24px ${SERIF}`,C.muted,'center');
+  txt('esplab-droid.github.io/students',W/2,790,`400 22px ${MONO}`,C.blue,'center');
+  x.restore();
+}
+
+const SC=[s0,s1,s2,s3,s4,s5];
+window.render=function(t){
+  bg(t);
+  for(let i=0;i<SC.length;i++){const al=sceneAlpha(t,i);if(al>0.001)SC[i](t,al)}
+};
+window.DUR=DUR;
+window.ready=document.fonts.load('400 70px Corm').then(()=>Promise.all([document.fonts.load('italic 400 70px Corm'),document.fonts.load('italic 500 70px Corm'),document.fonts.load('500 70px Corm'),document.fonts.load('400 20px PMono')])).then(()=>{render(0);return true});
+</script></body></html>
